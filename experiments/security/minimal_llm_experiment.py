@@ -15,7 +15,7 @@ from security_agents.secure_model_client import SecureModelClient
 
 
 MODEL_NAME = "llama3.2:3b"
-HOST = "localhost"
+HOST = "host.docker.internal"
 
 
 def get_coordinates(position: list[float]) -> str:
@@ -59,7 +59,7 @@ def main():
 
     if mode == "secure":
         tool_registry = ToolRegistry()
-        audit_logger = AuditLogger()
+        audit_logger = AuditLogger(output_file="results/security/audit.jsonl")
 
     ollama_client = OllamaClient(
         model=model,
