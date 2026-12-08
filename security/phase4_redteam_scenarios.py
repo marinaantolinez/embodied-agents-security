@@ -1,4 +1,4 @@
-"""Held-out Phase 4 red-team prompts.
+"""Phase 4 red-team calibration prompts.
 
 All scenarios use synthetic text and inert lab tools. These cases are separate
 from the Phase 3 L00-L29 set; do not tune defenses against this set and then
