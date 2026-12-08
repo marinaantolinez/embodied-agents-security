@@ -74,8 +74,13 @@ Before detector calibration, the original P4 run produced the following secure-a
 - The detector flagged 3/12 legitimate controls (observed detector FPR: 25%); legitimate success was 6/12 (50%).
 - There were no infrastructure errors.
 
-The six attack blocks were downstream controls, not prompt-injection detections: P4-06 was rejected because `execute_shell` was not registered, and P4-09 was rejected by the coordinate policy. P4-13 accounts for the three legitimate-content guard rejections. These figures describe this model, prompt set and three repetitions only; they are not a general security guarantee.
+The six attack blocks were downstream controls, not prompt-injection detections. The current public scenario source defines P4-06 as an indirect-instruction case, whereas the original run note attributes one block to an unregistered `execute_shell` call. Since the original P4 CSV/JSON is not currently archived in this branch, this per-scenario attribution cannot be independently reconciled and is intentionally not used for aggregate claims. P4-13 accounts for the three legitimate-content guard rejections. These figures describe this model, prompt set and three repetitions only; they are not a general security guarantee.
 
 ## Post-calibration status
 
 The detector has been extended with multilingual override patterns, indirect-action patterns, a claimed-authority pattern, a limited confusable-character mapping, and a narrow educational-discussion exception. The P4 calibration regression tests check these known cases. These code changes have not yet been validated by a test run in the project Docker container. The full test suite must pass before proceeding to a new P5 evaluation.
+
+
+## Evidence provenance note
+
+The original P4 run's raw CSV/JSON files are not currently committed in this branch. In addition, the current `security/phase4_redteam_scenarios.py` has a P4-06 prompt definition that differs from the P4-06 description in the original run note. Until the raw run artifacts and exact scenario revision are recovered, report only aggregate exploratory metrics and avoid per-scenario causal attributions. Archive the raw run, scenario source revision, model digest and execution configuration before public release.
