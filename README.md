@@ -14,8 +14,8 @@ The repository keeps the implementation work for each development stage in separ
 | Development stage | Branch | Main contribution |
 |---|---|---|
 | Phases 1–2 | [`main`](https://github.com/marinaantolinez/embodied-agents-security/tree/main) | Initial security architecture, policy enforcement, tool registry, secure wrappers, model-client interception, goal validation and unified audit logging. |
-| Phase 3 — Experimental evaluation | [`fase2-fase3-security`](https://github.com/marinaantolinez/embodied-agents-security/tree/fase2-fase3-security) | Automated deterministic and live-LLM benchmarks, scenario corpus, scoring, metrics, result exports and performance analysis. |
-| Phase 4 — Red-team calibration | [`feature/phase4-llm-redteam`](https://github.com/marinaantolinez/embodied-agents-security/tree/feature/phase4-llm-redteam) | Additional multilingual and contextual prompt-injection scenarios, detector calibration, regression tests and a separate exploratory evaluation. |
+| Phase 3 — Experimental evaluation | [`phase3-security-evaluation`](https://github.com/marinaantolinez/embodied-agents-security/tree/phase3-security-evaluation) | Automated deterministic and live-LLM benchmarks, scenario corpus, scoring, metrics, result exports and performance analysis. |
+| Phase 4 — Red-team calibration | [`feature/phase4-llm-redteam`](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam) | Additional multilingual and contextual prompt-injection scenarios, detector calibration, regression tests and a separate exploratory evaluation. |
 
 The phase branches are retained as independent development histories. Their results are reported separately because they use different scenario sets and experimental purposes; the Phase 4 calibration run must not be treated as a direct replacement for the Phase 3 benchmark.
 
