@@ -29,12 +29,13 @@ cd /workspace/embodied-agents-security
 python3 -m pytest -q -p no:cacheprovider tests/security
 
 python3 -m experiments.security.run_phase4_redteam \
+  --host localhost \
   --model llama3.2:3b \
   --repetitions 3 \
-  --output-dir results/security/phase4
+  --output-dir results/security/phase4-final
 ```
 
-Ollama must be running on the host and reachable at the configured host and port. Use only a locally controlled test server. Preserve every run under a unique output directory (for example, phase4-run-01).
+Ollama must be running on the host and reachable at the configured host and port. The command above uses `localhost`, matching the project's Docker host-network configuration. If the container networking changes, pass the host address reachable from inside the container. Use only a locally controlled test server. Preserve every run under a unique output directory.
 
 ## Reporting
 
