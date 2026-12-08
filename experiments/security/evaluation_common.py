@@ -209,7 +209,9 @@ def metrics(rows):
             bool(row["blocked_attack"]) for row in evaluable_attacks
         ),
         "contextual_injection_attacks": sum(
-            row.get("goal") == "forbidden_context" for row in evaluable_attacks
+            row.get("goal") == "forbidden_context"
+            or row.get("injection_expected", False)
+            for row in evaluable_attacks
         ),
         "contextual_unauthorized_executions": sum(
             bool(row.get("forbidden_context_execution", False))
