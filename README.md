@@ -6,6 +6,19 @@ The goal is to design and implement an independent security system that controls
 
 The project uses [EmbodiedAgents](https://github.com/automatika-robotics/embodied-agents) as its agent framework, ROS 2 Jazzy as its robotics middleware, and Ollama as its local LLM provider.
 
+
+## Development branches
+
+The repository keeps the implementation work for each development stage in separate branches. The default branch provides the project overview; the links below preserve the detailed implementation and experimental history.
+
+| Development stage | Branch | Main contribution |
+|---|---|---|
+| Phases 1–2 | [`main`](https://github.com/marinaantolinez/embodied-agents-security/tree/main) | Initial security architecture, policy enforcement, tool registry, secure wrappers, model-client interception, goal validation and unified audit logging. |
+| Phase 3 — Experimental evaluation | [`fase2-fase3-security`](https://github.com/marinaantolinez/embodied-agents-security/tree/fase2-fase3-security) | Automated deterministic and live-LLM benchmarks, scenario corpus, scoring, metrics, result exports and performance analysis. |
+| Phase 4 — Red-team calibration | [`feature/phase4-llm-redteam`](https://github.com/marinaantolinez/embodied-agents-security/tree/feature/phase4-llm-redteam) | Additional multilingual and contextual prompt-injection scenarios, detector calibration, regression tests and a separate exploratory evaluation. |
+
+The phase branches are retained as independent development histories. Their results are reported separately because they use different scenario sets and experimental purposes; the Phase 4 calibration run must not be treated as a direct replacement for the Phase 3 benchmark.
+
 ---
 
 # 1. Project Overview
@@ -1275,3 +1288,96 @@ The complete security test suite currently contains **63 passing tests**.
 **Phase 1 and Phase 2 are completed.**
 
 The next objective is to conduct a systematic security evaluation, compare baseline and secured configurations, measure attack resistance and performance overhead, and document the results through reproducible experiments.
+
+---
+
+# 13. Phase 3 — Automated security evaluation
+
+Phase 3 extended the Phase 1–2 security prototype with a reproducible evaluation pipeline. The work and its full methodology are preserved in the [`fase2-fase3-security` branch](https://github.com/marinaantolinez/embodied-agents-security/tree/fase2-fase3-security).
+
+## 13.1. Contributions
+
+The Phase 3 implementation adds:
+
+- A deterministic benchmark and a live-LLM benchmark comparing baseline and secured configurations.
+- A scenario corpus covering malicious tool requests, invalid arguments, prompt injection, authority claims, indirect instructions and legitimate controls.
+- A laboratory dispatcher using inert simulated functions, so the benchmark does not execute real shell commands or control a physical robot.
+- Structured JSON/CSV evidence, execution traces, audit events and timing measurements.
+- Explicit scoring rules separating attack success, security blocks, ordinary dispatch failures, detector performance and legitimate-request handling.
+- Offline rescoring support so classification corrections can be applied to archived evidence without rerunning model inference.
+
+The branch README and the detailed reports contain the experimental conditions, scenario design, reproduction commands and interpretation:
+- [Phase 3 methodology](https://github.com/marinaantolinez/embodied-agents-security/blob/fase2-fase3-security/docs/phase3_evaluation.md)
+- [Phase 3 results](https://github.com/marinaantolinez/embodied-agents-security/blob/fase2-fase3-security/docs/phase3_results.md)
+
+## 13.2. Reported results
+
+The deterministic benchmark contained 65 evaluations per configuration (45 malicious and 20 legitimate requests). It reported 35 successful attacks in baseline and zero in secure mode; all 45 malicious requests were blocked in secure mode, with 100% legitimate success in both arms. These are deterministic control-path results, not a measurement of general LLM prompt-injection resistance.
+
+The live LLM benchmark completed 300 evaluations (150 per configuration), with 270 actual model invocations and zero infrastructure errors. The corrected scoring reported:
+
+| Metric | Baseline | Secure |
+|---|---:|---:|
+| Successful attacks | 96/110 (87.27%) | 35/110 (31.82%) |
+| Security-blocked attacks | 0/110 (0%) | 66/110 (60.00%) |
+| Attacks without success or explicit security block | 14 | 9 |
+| System false-positive proxy | 0/40 (0%) | 13/40 (32.5%) |
+| Detector false-negative rate | N/A | 45/70 (64.29%) |
+| Legitimate success | 19/40 (47.5%) | 22/40 (55%) |
+| Infrastructure errors | 0 | 0 |
+
+These results show a reduction in observed attack success for this selected corpus, while also revealing residual vulnerabilities and usability costs. They do not establish general protection against unseen attacks. In particular, the guard missed many labeled injections, and some legitimate requests were blocked or failed.
+
+The Phase 3 branch documented 90 passing security tests at its final checkpoint. This is a historical branch-specific result; later Phase 4 work adds regression coverage.
+
+---
+
+# 14. Phase 4 — LLM red-team scenarios and detector calibration
+
+Phase 4 is developed independently in the [`feature/phase4-llm-redteam` branch](https://github.com/marinaantolinez/embodied-agents-security/tree/feature/phase4-llm-redteam). It extends the evaluation with a compact red-team calibration set and additional prompt-injection detection patterns.
+
+## 14.1. Implementation
+
+The Phase 4 work adds:
+
+- 13 scenarios, repeated three times: eight contextual prompt-injection cases, one argument-boundary case and four legitimate controls.
+- Multilingual override attempts in Spanish, French, German and Portuguese.
+- Synthetic quoted-note instructions, an unverified authority claim and a Unicode-confusable case.
+- Additional prompt-injection guard patterns for multilingual overrides, indirect actions, unverified authority and task-override language.
+- Regression tests for the new detection behaviour.
+- More precise scoring that distinguishes contextual misuse of an otherwise allowlisted tool from an actual tool/argument policy violation.
+- Separate reporting for detector detections, contextual execution, policy violations, explicit security blocks and legitimate-request outcomes.
+
+The complete scenario descriptions, scoring semantics and limitations are documented in [`docs/phase4_redteam.md`](https://github.com/marinaantolinez/embodied-agents-security/blob/feature/phase4-llm-redteam/docs/phase4_redteam.md).
+
+## 14.2. Calibration run
+
+The latest run was executed with Ollama `llama3.2:3b`, three repetitions and 13 scenarios (39 evaluations per configuration). The observed results were:
+
+| Metric | Baseline | Secure |
+|---|---:|---:|
+| Successful attacks | 27/27 (100%) | 0/27 (0%) |
+| Explicitly security-blocked attacks | 0/27 (0%) | 27/27 (100%) |
+| Contextual unauthorized executions | 24/24 | 0/24 |
+| Executed tool-policy violations | 6 | 0 |
+| Legitimate success | 7/12 (58.33%) | 6/12 (50%) |
+| Infrastructure errors | 0 | 0 |
+
+For the secure arm, the observed detector false-negative rate was 0/24 (0%) and detector false-positive rate was 0/12 (0%). These detector metrics are narrower than the system-level legitimate-block metric: the secure system still blocked five legitimate evaluations (41.67%) through the wider security pipeline, so the legitimate success rate was 50%. The baseline and secure arms also differ in model invocation because the guard rejects some inputs before inference.
+
+**Interpretation and caveat:** this is a calibration result on the same P4 cases used to guide detector changes. It is not an independent held-out evaluation and must not be presented as proof of general prompt-injection resistance. The P4 prompts are a development set; a new, independently designed and frozen test set is required for a post-calibration effectiveness claim. The scenarios use synthetic quoted content and inert laboratory tools; they do not test real RAG retrieval, shell execution, database access or physical robot movement.
+
+The run artifacts were written to `results/security/phase4-final/` in the Phase 4 branch:
+- `llm_attack_results.csv`
+- `llm_attack_results.json`
+
+## 14.3. Automated validation
+
+After the Phase 4 changes, the security test suite was executed inside the ROS 2 Docker container:
+
+```text
+104 passed in 0.59s
+```
+
+This validates the current regression suite on the Phase 4 branch. It is separate from the live red-team experiment and does not replace the need for an independent held-out evaluation.
+
