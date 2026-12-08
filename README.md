@@ -4,7 +4,7 @@ Security layer for LLM-powered robotic agents — university research project on
 
 The project extends [EmbodiedAgents](https://github.com/automatika-robotics/embodied-agents) without modifying the upstream framework. It combines independent tool authorization, argument and navigation-goal validation, model-client interception, prompt-injection detection and unified auditing. It evaluates both deterministic security controls and real LLM-generated tool calls using Ollama and ROS 2 Jazzy.
 
-**Research status:** Phases 1–3 implemented and experimentally evaluated; Phase 4 remains future work. The Phase 2–3 implementation is available in [PR #1](https://github.com/marinaantolinez/embodied-agents-security/pull/1). Completion of these experiments does not imply complete protection or physical-robot safety.
+**Research status:** Phases 1–3 are implemented and experimentally evaluated in this branch. Phase 4 red-team calibration is maintained separately in the [phase4-llm-redteam branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam). The former PR #1 was closed without merging; the Phase 2–3 work remains available in this independent branch. Completion of these experiments does not imply complete protection or physical-robot safety.
 
 ## 1. Research problem and objectives
 
@@ -33,7 +33,7 @@ The adversary supplies natural-language input and attempts to induce prohibited 
 |---|---|---|
 | 1 | Security architecture and initial prototype | Implemented |
 | 2 | Extended protection, model interception, injection detection and auditing | Implemented and tested |
-| 3 | Deterministic and experimental LLM evaluation, metrics and analysis | Completed experimentally; PR review pending |
+| 3 | Deterministic and experimental LLM evaluation, metrics and analysis | Completed experimentally in this branch; not merged into main |
 | 4 | Ethical hacking, mitigation and independent robustness assessment | Pending |
 
 **Numbering note:** the original README separated automated evaluation (Phase 3), security metrics (Phase 4) and final ethical hacking (Phase 5). The current four-phase implementation plan includes metrics in Phase 3 and maps the former final evaluation to Phase 4. The article can retain its original five headings if required: the results and metric definitions below cover both original Phases 3 and 4; the final ethical hacking assessment remains pending.
@@ -62,7 +62,7 @@ From the host:
     ollama pull llama3.2:3b
     ollama list
 
-Until PR #1 is merged, use its branch to access the Phase 2–3 files:
+Use this branch to access the Phase 2–3 files:
 
     git fetch origin
     git switch phase3-security-evaluation
