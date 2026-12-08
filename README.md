@@ -65,7 +65,7 @@ From the host:
 Until PR #1 is merged, use its branch to access the Phase 2–3 files:
 
     git fetch origin
-    git switch fase2-fase3-security
+    git switch phase3-security-evaluation
 
 For a fresh Docker setup, initialize submodules and build from the repository root:
 
