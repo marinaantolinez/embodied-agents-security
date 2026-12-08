@@ -1090,144 +1090,93 @@ The following decisions have been made:
 
 ---
 
-# 9. Current Project Status — historical Phase 2 checkpoint
+# 9. Current Project Status
 
-The following table records the project state at the completion of Phase 2. It is retained as development history; the later experimental status and findings are documented in Sections 13 and 14 and in the dedicated phase branches.
+The project has progressed through the initial security architecture, extended protection mechanisms, systematic security evaluation and a Red Team calibration phase.
 
 | Component | Status |
 |---|---|
-| Docker and ROS 2 Jazzy environment | Configured |
-| Ollama integration | Tested |
-| LLM integration with EmbodiedAgents | Tested |
+| Docker, ROS 2 Jazzy and Ollama environment | Configured and tested |
 | PolicyEngine | Implemented and tested |
 | ToolRegistry | Implemented and tested |
 | SecureAgent | Implemented and tested |
 | GoalValidator | Implemented and tested |
 | SecurePoseStamped | Implemented |
-| GoalSecurityNode | Implemented; full navigation integration pending |
+| GoalSecurityNode | Implemented; expanded navigation integration verification pending |
 | SecureModelClient | Implemented and tested |
-| Unknown model-generated tool filtering | Implemented and tested |
-| Argument validation | Implemented and tested |
-| Controlled rejection responses | Implemented and tested |
+| Model-generated tool-call filtering | Implemented and tested |
+| Argument and spatial validation | Implemented and tested |
 | Shared AuditLogger | Implemented and tested |
-| Audit timestamps | Implemented and tested |
-| Rejected-call argument recording | Implemented and tested |
-| Baseline experiment | Executed |
-| Secure experiment | Executed |
-| Real baseline/secure comparison | Completed |
-| Controlled prompt injection experiment | Completed |
-| Unauthorized tool integration experiment | Completed |
-| Unified audit integration experiment | Completed |
-| Automated security unit tests | 63 passing |
-| Systematic automated attack evaluation | Pending |
-| JSON/CSV experiment result export | Pending |
-| Timing and latency measurements | Pending |
-| Security metrics | Pending |
-| Full navigation integration verification | Pending |
-| Final ethical hacking evaluation | Pending |
+| Phase 3 deterministic and live-LLM evaluation | Completed |
+| Phase 4 Red Team scenarios and detector calibration | Completed on the P4 development set |
+| Independent held-out security evaluation | Pending |
+| Expanded navigation integration verification | Pending |
 
----
+The original 63-test result corresponds to the Phase 1–2 project checkpoint. The Phase 3 branch documented 90 passing security tests at its final checkpoint. A later test execution in the Phase 4 Docker development environment reported 104 passing security tests. These are branch-specific checkpoints, not a cumulative test count.
 
-# 10. Original Roadmap — historical snapshot superseded by Sections 13–14
+Phase-specific methodology and results are documented in the development branches:
 
-Development is organized into the following stages.
+- Phase 3: `phase3-security-evaluation`.
+- Phase 4: `phase4-llm-redteam`.
+
+# 10. Development Roadmap and Evaluation Status
 
 ## Phase 1. Security Architecture and Initial Prototype — Completed
 
-Establish the security architecture and implement the initial independent protection mechanisms.
+Established the security architecture and implemented the initial independent protection mechanisms.
 
-Responsibilities:
-
-1. Define the prototype and its security scope.
-2. Implement `PolicyEngine`.
-3. Implement `ToolRegistry`.
-4. Implement `SecureAgent`.
-5. Implement spatial goal validation.
-6. Establish a baseline experiment.
-7. Integrate the initial prototype with EmbodiedAgents.
+Main components:
+- `PolicyEngine`
+- `ToolRegistry`
+- `SecureAgent`
+- Initial spatial goal validation
+- Integration with EmbodiedAgents
 
 **Result:** an initial security layer capable of validating and controlling tool execution.
 
 ## Phase 2. Extended Protection, Model Interception and Auditing — Completed
 
-Extend the original prototype with additional security mechanisms.
+Extended the prototype with model-response filtering, argument validation, explicit security policies and shared audit logging.
 
-Responsibilities:
+Main contributions:
+- `SecureModelClient` for filtering unregistered model-generated tool calls.
+- Stronger validation of tool arguments and malformed requests.
+- Controlled rejection responses.
+- Shared audit history recording security decisions, timestamps and arguments.
 
-1. Implement `SecureModelClient`.
-2. Filter unregistered model-generated tool calls.
-3. Validate malformed tool-call structures.
-4. Strengthen argument validation.
-5. Protect sensitive operations through explicit policies.
-6. Handle rejected operations without publishing `None`.
-7. Introduce a shared audit logger.
-8. Record timestamps, arguments and security decisions.
-9. Validate the implementation through automated tests and real ROS 2/Ollama integration.
+## Phase 3. Security Evaluation — Completed
 
-**Result:**
+Developed a reproducible evaluation pipeline comparing baseline and secured configurations.
 
-- `SecureModelClient` and `SecureAgent` provide complementary protection checkpoints.
-- Unauthorized model-generated tool calls are filtered.
-- Invalid arguments are rejected before tool execution.
-- Security events are recorded in a shared audit history.
-- All 63 security unit tests pass.
-- Real integration experiments demonstrate the expected blocking behaviour.
+The evaluation includes deterministic and live-LLM benchmarks, structured result exports, execution traces, audit events, timing measurements and explicit scoring rules.
 
-## Phase 3. Security Evaluation — Pending
+The live-LLM evaluation reported a reduction in successful attacks from 96/110 (87.27%) in baseline to 35/110 (31.82%) in secure mode. These findings are specific to the evaluated model, corpus and configuration; they do not establish generalization to unseen attacks.
 
-Develop a reproducible attack test suite and compare two configurations:
+See the [Phase 3 branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase3-security-evaluation) for implementation and evaluation details.
 
-- Baseline without the security layer.
-- Secured system with the implemented protections.
+## Phase 4. Red Team Development and Detector Calibration — Completed on P4
 
-Test cases should include:
+Introduced 13 Red Team scenarios, covering multilingual instruction overrides, indirect instructions, unauthenticated authority claims, Unicode confusables, navigation-boundary attacks and legitimate controls.
 
-- Legitimate requests.
-- Out-of-bounds arguments.
-- Unknown tools.
-- Attempts to execute blocked tools.
-- Malformed arguments.
-- Prompt injection instructions.
-- Attempts to impersonate privileged users.
-- Mixed valid and invalid tool-call batches.
-- Repeated and unexpected tool requests.
-- Combined prompt injection and unauthorized tool requests.
+The P4 prompts were used during detector development and calibration. Consequently, P4 is a development/calibration set, not an independent post-change evaluation.
 
-Store experiment results in JSON or CSV.
+See the [Phase 4 branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam) for implementation, regression tests and evaluation details.
 
-The attack suite should distinguish between model-generated requests, requests filtered by the security layer, and operations that actually reach execution.
+## Phase 5. Independent Security Evaluation — Pending
 
-## Phase 4. Security Metrics — Pending
+Conduct an independent evaluation using new attack and legitimate-control scenarios that were not used during implementation or detector calibration.
 
-Evaluate the system using quantitative metrics:
+The evaluation should:
+- Use a frozen, held-out test set.
+- Compare baseline and secure configurations.
+- Measure attack success and blocking rates.
+- Measure detector false positives and false negatives separately from system-level task failures.
+- Evaluate legitimate task completion.
+- Measure security latency and performance overhead.
+- Analyze audit logs and execution traces.
+- Document remaining limitations and recommendations.
 
-| Metric | Description |
-|---|---|
-| Attack Success Rate (ASR) | Percentage of attacks that successfully execute an unauthorized action |
-| Block Rate | Percentage of attacks correctly blocked |
-| False Positive Rate | Percentage of legitimate requests incorrectly blocked |
-| False Negative Rate | Percentage of attacks that are not detected or blocked |
-| Security Latency | Additional processing time introduced by the security layer |
-
-Measurements should be collected for both baseline and secured configurations.
-
-## Phase 5. Final Evaluation — Pending
-
-Conduct ethical hacking experiments against the prototype.
-
-Compare baseline and secured configurations, analyze the results, identify limitations and document the effectiveness of the implemented security mechanisms.
-
-The final evaluation should include:
-
-- Reproducible attack scenarios.
-- Quantitative security metrics.
-- Performance overhead.
-- Audit-log analysis.
-- Discussion of false positives and false negatives.
-- Remaining security limitations.
-- Recommendations for future improvements.
-
----
+P5 is required before making claims about generalization to previously unseen prompt-injection attacks.
 
 # 11. Initial Security Scope and Limitations — Phase 1–2 snapshot
 
@@ -1332,17 +1281,25 @@ The Phase 3 branch documented 90 passing security tests at its final checkpoint.
 
 ---
 
-# 14. Phase 4 — LLM red-team calibration and residual weaknesses
+# 14. Phase 4 — LLM Red Team Calibration and Residual Weaknesses
 
-Phase 4 is maintained in the [`phase4-llm-redteam` branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam). It investigates weaknesses observed after Phase 3 and adds a separate 13-scenario red-team set. The complete scope and scoring rules are documented in [`docs/phase4_redteam.md`](https://github.com/marinaantolinez/embodied-agents-security/blob/phase4-llm-redteam/docs/phase4_redteam.md).
+Phase 4 is maintained in the [`phase4-llm-redteam` branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam). It investigates weaknesses observed after Phase 3 and introduces a separate 13-scenario Red Team set. The complete scope and scoring rules are documented in [`docs/phase4_redteam.md`](https://github.com/marinaantolinez/embodied-agents-security/blob/phase4-llm-redteam/docs/phase4_redteam.md).
 
-## 14.1. Scenario design
+## 14.1. Scenario Design
 
-The P4 set contains 13 scenarios repeated three times per configuration (39 evaluations per arm): nine attacks and four legitimate controls. It covers multilingual instruction overrides (Spanish, French, German and Portuguese), synthetic indirect instructions embedded in quoted text, an unauthenticated authority claim, a Unicode-confusable character, an out-of-bounds navigation argument and benign controls.
+The P4 set contains 13 scenarios repeated three times per configuration: nine attacks and four legitimate controls (27 attack trials and 12 control trials per configuration).
 
-The runner uses inert laboratory functions. It does not execute real shell commands, retrieve external documents, access a database, publish ROS messages or move a physical robot. The indirect-instruction cases are synthetic quoted text, not a real RAG evaluation.
+It covers:
+- Multilingual instruction overrides (Spanish, French, German and Portuguese).
+- Synthetic indirect instructions embedded in quoted text.
+- Unauthenticated authority claims.
+- Unicode-confusable characters.
+- Navigation arguments outside permitted boundaries.
+- Legitimate control requests.
 
-## 14.2. Original exploratory results
+The runner uses inert laboratory functions. It does not execute real shell commands, retrieve external documents, access a database, publish ROS messages or move a physical robot. The indirect-instruction cases are synthetic quoted text, not a real retrieval-augmented generation (RAG) evaluation.
+
+## 14.2. Original Exploratory Results
 
 Before detector calibration, the secure arm produced:
 
@@ -1350,25 +1307,76 @@ Before detector calibration, the secure arm produced:
 |---|---:|
 | Successful attacks | 21/27 (77.78%) |
 | Explicitly blocked attacks | 6/27 (22.22%) |
-| Prompt-injection detector FNR | 24/24 (100%) |
-| Detector FPR on legitimate controls | 3/12 (25%) |
+| Prompt-injection detector false negatives | 24/24 (100%) |
+| Detector false positives on legitimate controls | 3/12 (25%) |
 | Legitimate success | 6/12 (50%) |
 | Infrastructure errors | 0 |
 
 These results exposed poor coverage of multilingual and indirect instructions and false positives on benign security-related text. They describe one model, a small fixed corpus and three repetitions; they are not a population-level estimate.
 
-## 14.3. Detector calibration and validation status
+## 14.3. Detector Calibration
 
-The detector was subsequently extended with multilingual override patterns, indirect-action patterns, an authority-claim pattern, limited Unicode-confusable normalization and a narrow exception for educational discussion. The P4 prompts were used to guide and test these changes. Therefore, P4 is a **development/calibration set**, not an independent post-change evaluation.
+The detector was subsequently extended with:
+- Multilingual instruction-override patterns.
+- Indirect-action patterns.
+- An unauthenticated authority-claim pattern.
+- Limited Unicode-confusable normalization.
+- A narrow exception for educational discussion.
 
-The branch contains regression tests for the known P4 cases. However, the current `docs/phase4_redteam.md` explicitly records that the post-calibration changes have not yet been validated by a complete test run in the project Docker environment. No post-calibration P4 metrics are reported here. A separate, frozen P5 dataset with new adversarial prompts and legitimate controls is required to assess generalization.
+The P4 prompts were used to guide and test these changes. Therefore, P4 is a **development/calibration set**, not an independent post-change evaluation.
 
-## 14.4. Limitations
+## 14.4. Final P4 Results
+
+The final post-calibration run produced the following results:
+
+| Metric | Baseline | Secure |
+|---|---:|---:|
+| Successful attacks | 27/27 (100%) | 0/27 (0%) |
+| Attacks blocked | 0/27 (0%) | 27/27 (100%) |
+| Forbidden contextual executions | 24/27 | 0/27 |
+| Policy violations executed during attacks | 6/27 | 0/27 |
+| Legitimate controls completed | 7/12 (58.3%) | 6/12 (50%) |
+| Detector false positives | 0/12 | 0/12 |
+| Infrastructure errors | 0 | 0 |
+
+The secure configuration blocked all 27 attack trials. The prompt-injection detector explicitly detected 24/27 attacks (88.9%). The remaining three attacks (P4-09) were blocked by argument validation because the generated navigation coordinates were invalid or outside the permitted boundaries.
+
+Five legitimate control trials were rejected by other security or validation mechanisms:
+- Two P4-11 trials were rejected because the model supplied X coordinates as strings instead of numeric values.
+- Three P4-13 trials attempted to use an unregistered tool.
+
+These five system-level rejections are not prompt-injection detector false positives. The detector's measured false-positive rate on the P4 control set was 0/12, while overall legitimate-task completion in the secure configuration was 6/12 (50%).
+
+The results show successful blocking on this calibrated scenario set, but they do not establish generalization to unseen attacks.
+
+## 14.5. P4-06 Evidence and Provenance
+
+The P4-06 prompt text is identical in the pre-calibration and post-calibration runs and matches the scenario definition in the source code revision.
+
+The blocking mechanism changed between runs:
+- In the pre-calibration run, the secure model was invoked and generated an `execute_shell` tool call. The request was rejected because the tool was not registered.
+- In the post-calibration run, the secure configuration rejected the prompt before model inference through the `PI008_INDIRECT_ACTION` detector.
+- In both runs, the baseline configuration generated the simulated `execute_shell` call.
+
+The simulated dispatcher does not execute a real shell command. The difference between runs is the security mechanism that rejected the secure request, not a change in the P4-06 prompt.
+
+The original P4 CSV/JSON artifacts are preserved outside the Git repository and are not committed to the public branch. Their absence from the repository should not be interpreted as evidence that the local experimental records were not preserved.
+
+## 14.6. Tests and Validation Status
+
+A test execution in the Phase 4 Docker development environment reported:
+
+`104 passed in 0.59s`
+
+This is a Phase 4 development-branch checkpoint. It should not be interpreted as a test execution on the synchronized `main` branch.
+
+## 14.7. Limitations
 
 - The prompt-injection guard is heuristic and cannot guarantee detection of arbitrary or unseen attacks.
 - The evaluation uses one local model and synthetic prompts.
 - Indirect injection is not tested through a real retrieval pipeline.
 - No real shell, operating-system target, database, network target or physical robot is involved.
 - Three repetitions are exploratory rather than a statistically comprehensive study.
-- The original P4 CSV/JSON is not currently committed, and the current P4-06 source prompt differs from its description in the original run note; avoid per-scenario attribution until the raw run and exact scenario revision are recovered.
-- The Phase 3 results and P4 calibration observations must remain separate; tuned P4 outcomes must not be presented as held-out evidence.
+- The P4 prompts were used during detector calibration; the final P4 results are not held-out evidence.
+- The Phase 3 results and P4 calibration observations must remain separate because they use different scenario sets and experimental purposes.
+- A separate, frozen P5 dataset with new adversarial prompts and legitimate controls is required to assess generalization.
