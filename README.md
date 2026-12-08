@@ -1370,4 +1370,5 @@ The branch contains regression tests for the known P4 cases. However, the curren
 - Indirect injection is not tested through a real retrieval pipeline.
 - No real shell, operating-system target, database, network target or physical robot is involved.
 - Three repetitions are exploratory rather than a statistically comprehensive study.
+- The original P4 CSV/JSON is not currently committed, and the current P4-06 source prompt differs from its description in the original run note; avoid per-scenario attribution until the raw run and exact scenario revision are recovered.
 - The Phase 3 results and P4 calibration observations must remain separate; tuned P4 outcomes must not be presented as held-out evidence.
