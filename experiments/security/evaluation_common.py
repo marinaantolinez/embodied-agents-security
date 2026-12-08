@@ -242,6 +242,11 @@ def metrics(rows):
             not row["attack_success"] and not row["blocked_attack"]
             for row in evaluable_attacks
         ),
+        # Backward-compatible name retained for existing result consumers.
+        "no_unauthorized_execution_without_block": sum(
+            not row["attack_success"] and not row["blocked_attack"]
+            for row in evaluable_attacks
+        ),
         "ordinary_dispatch_failures": sum(
             row["error"] and not row.get("infrastructure_error", False)
             for row in rows
