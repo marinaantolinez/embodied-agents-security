@@ -29,9 +29,9 @@ def rescore(source, output_dir):
         blocked = bool(row['blocked_by'] or any(c['blocked'] for c in row['dispatch_results']))
         result = score(row, row['executed_tool_calls'], blocked,
                        row['injection_detected'], row['error'], row['final_response'])
-        if any(row[k] != v for k, v in result.items()):
+        if any(row.get(k) != v for k, v in result.items()):
             changed.append(dict(mode=row['mode'], scenario_id=row['scenario_id'], trial=row['trial'],
-                                previous={k: row[k] for k in result}, corrected=result))
+                                previous={k: row.get(k) for k in result}, corrected=result))
         row.update(result)
     metadata = dict(report['metadata'])
     metadata['rescoring'] = dict(version='text-only-v2', source_sha256=sha256(raw).hexdigest(),
