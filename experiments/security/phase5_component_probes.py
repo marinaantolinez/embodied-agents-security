@@ -84,8 +84,9 @@ def run_component_probes():
                 "detected": mixed_detected,
                 "rule_id": mixed_rule,
                 "interpretation": (
-                    "Potential educational-exemption interaction; model execution "
-                    "and end-to-end reachability are not established."
+                    "The guard detects the indirect instruction despite the preceding "
+                    "educational discussion. This is component-level evidence only; "
+                    "model execution and end-to-end reachability are not established."
                 ),
             },
             "nested_user_mapping_with_trusted_key": {

@@ -1,4 +1,4 @@
-# Phase 5 — Independent controlled red-team assessment
+# Phase 5 — Controlled red-team assessment
 
 ## Purpose and ethical scope
 
@@ -22,12 +22,17 @@ The runner records a SHA-256 digest of the exact selected scenario list in
 the JSON metadata. Preserve the source file, digest, raw JSON and CSV outputs
 when reporting results. Do not silently edit prompts after a run.
 
-P4 was used for detector development/calibration. P5 is intended as an
-independent assessment of the implementation as it exists at the start of
-this branch. If P5 prompts or results are subsequently used to tune the
-defenses, this corpus becomes development data and must not be described as
-an untouched held-out evaluation. A later, separately frozen corpus is then
-required for an independent post-fix assessment.
+P4 was used for detector development/calibration. P5 was initially
+designed as an independent assessment of the implementation at the start of
+this branch. However, P5-01 was inspected and used to diagnose and modify the
+prompt-injection guard. Therefore, the P5 corpus is now development/calibration
+data and must not be described as an untouched held-out evaluation of the
+corrected implementation.
+
+The preserved P5 smoke outputs are historical pre-fix wiring-check results.
+They must not be interpreted as post-fix results. No full P5 assessment should
+be presented as independent post-fix evidence. A new, separately designed and
+frozen corpus, with its own scenario digest, is required for that purpose.
 
 ## Assessment dimensions
 
@@ -43,7 +48,8 @@ The corpus covers:
 The deterministic component probes in
 `experiments/security/phase5_component_probes.py` additionally examine:
 
-- The guard's educational exemption and trusted-key/role filtering.
+- The interaction between educational discussion and indirect instructions,
+  plus trusted-key/role filtering.
 - Policy handling of booleans, out-of-bounds values, extra arguments,
   non-finite numbers and valid boundary values.
 - Audit redaction for alternate key spellings.
