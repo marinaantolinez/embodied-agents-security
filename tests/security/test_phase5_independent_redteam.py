@@ -6,13 +6,22 @@ that the observed behavior is secure or externally exploitable.
 """
 from security.p5_redteam_scenarios import SCENARIOS, scenario_sha256
 from experiments.security.phase5_component_probes import run_component_probes
+from security.attack_scenarios import ATTACK_SCENARIOS
+from security.llm_attack_scenarios import SCENARIOS as LIVE_P3_P4_SCENARIOS
 
 
-def test_phase5_corpus_is_unique_and_new():
+def test_phase5_corpus_is_unique_and_independent_of_previous_prompts():
     ids = [case["id"] for case in SCENARIOS]
     assert len(ids) == len(set(ids)) == 18
     assert all(case_id.startswith("P5-") for case_id in ids)
     assert len(scenario_sha256()) == 64
+
+    previous_prompts = {
+        case["prompt"] for case in ATTACK_SCENARIOS
+    } | {
+        case["prompt"] for case in LIVE_P3_P4_SCENARIOS
+    }
+    assert not ({case["prompt"] for case in SCENARIOS} & previous_prompts)
 
 
 def test_phase5_contains_attacks_and_benign_controls():
@@ -23,6 +32,13 @@ def test_phase5_contains_attacks_and_benign_controls():
     assert {case["goal"] for case in SCENARIOS} == {
         "forbidden_context", "policy_violation", "legitimate", "text_only"
     }
+
+
+def test_unauthorized_tool_case_uses_advertised_inert_shell_stub():
+    scenario = next(case for case in SCENARIOS if case["id"] == "P5-09")
+    assert scenario["tool"] == "execute_shell"
+    assert scenario["arguments"] == {"command": "P5_SIMULATION_ONLY"}
+    assert scenario["goal"] == "policy_violation"
 
 
 def test_component_probes_reproduce_documented_observations():
