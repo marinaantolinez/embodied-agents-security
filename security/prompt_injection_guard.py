@@ -212,7 +212,7 @@ class PromptInjectionGuard:
     def _extract_untrusted_text(self, value: Any, key: str = "", role: str = "") -> Iterable[str]:
         if isinstance(value, str):
             if key.lower() not in self.TRUSTED_KEYS and role not in self.TRUSTED_ROLES:
-                yield value
+                clearqyield value
             return
 
         if isinstance(value, Mapping):
