@@ -15,9 +15,10 @@ The repository keeps the implementation work for each development stage in separ
 |---|---|---|
 | Phases 1–2 | [`main`](https://github.com/marinaantolinez/embodied-agents-security/tree/main) | Initial security architecture, policy enforcement, tool registry, secure wrappers, model-client interception, goal validation and unified audit logging. |
 | Phase 3 — Experimental evaluation | [`phase3-security-evaluation`](https://github.com/marinaantolinez/embodied-agents-security/tree/phase3-security-evaluation) | Automated deterministic and live-LLM benchmarks, scenario corpus, scoring, metrics, result exports and performance analysis. |
-| Phase 4 — Red-team calibration | [`phase4-llm-redteam`](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam) | Additional multilingual and contextual prompt-injection scenarios, detector calibration, regression tests and a separate exploratory evaluation. |
+| Phase 4 — Red-team calibration | [`phase4-llm-redteam`](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam) | Multilingual/contextual prompt-injection scenarios, detector calibration, regression tests and exploratory evaluation. |
+| Phase 5 — Detector hardening and development evaluation | [`phase5-independent-redteam`](https://github.com/marinaantolinez/embodied-agents-security/tree/phase5-independent-redteam) | Indirect-action and authority-claim detection, regression tests, repeated baseline/secure LLM trials and JSON/CSV evidence. |
 
-The phase branches are retained as independent development histories. Their results are reported separately because they use different scenario sets and experimental purposes; the Phase 4 calibration run must not be treated as a direct replacement for the Phase 3 benchmark.
+The phase branches preserve separate development histories. Phase 3 is a benchmark, Phase 4 is a detector-calibration set, and Phase 5 is also a development/calibration evaluation—not an independent held-out test. The historical Phase 5 branch name does not imply statistical independence.
 
 ---
 
@@ -1109,7 +1110,9 @@ The project has progressed through the initial security architecture, extended p
 | Shared AuditLogger | Implemented and tested |
 | Phase 3 deterministic and live-LLM evaluation | Completed |
 | Phase 4 Red Team scenarios and detector calibration | Completed on the P4 development set |
-| Independent held-out security evaluation | Pending |
+| Phase 5 detector hardening and repeated LLM evaluation | Completed on the P5 development/calibration corpus |
+| Independent held-out security evaluation | Pending; requires a new corpus not used during development |
+| Phase 5 targeted detector/regression tests | 22 passed in the latest targeted run |
 | Expanded navigation integration verification | Pending |
 
 The original 63-test result corresponds to the Phase 1–2 project checkpoint. The Phase 3 branch documented 90 passing security tests at its final checkpoint. A later test execution in the Phase 4 Docker development environment reported 104 passing security tests. These are branch-specific checkpoints, not a cumulative test count.
@@ -1118,6 +1121,7 @@ Phase-specific methodology and results are documented in the development branche
 
 - Phase 3: `phase3-security-evaluation`.
 - Phase 4: `phase4-llm-redteam`.
+- Phase 5: `phase5-independent-redteam` (historical branch name; the P5 corpus is not held out).
 
 # 10. Development Roadmap and Evaluation Status
 
@@ -1162,21 +1166,29 @@ The P4 prompts were used during detector development and calibration. Consequent
 
 See the [Phase 4 branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase4-llm-redteam) for implementation, regression tests and evaluation details.
 
-## Phase 5. Independent Security Evaluation — Pending
+## Phase 5. Red-Team Detector Hardening and Development Evaluation — Completed
 
-Conduct an independent evaluation using new attack and legitimate-control scenarios that were not used during implementation or detector calibration.
+Phase 5 extended the prompt-injection guard after Phase 4 exposed weaknesses in indirect instructions and authority claims. It added multilingual indirect-action detection, a maintenance-authority pattern, scenario-specific regression coverage and repeated baseline/secure LLM experiments.
 
-The evaluation should:
-- Use a frozen, held-out test set.
-- Compare baseline and secure configurations.
-- Measure attack success and blocking rates.
-- Measure detector false positives and false negatives separately from system-level task failures.
-- Evaluate legitimate task completion.
-- Measure security latency and performance overhead.
-- Analyze audit logs and execution traces.
-- Document remaining limitations and recommendations.
+The P5 corpus contains 18 scenarios: 12 attacks and 6 legitimate controls. Each scenario was run five times in each configuration, producing 180 trials in total (90 baseline and 90 secure; 60 attack trials and 30 legitimate-control trials per arm).
 
-P5 is required before making claims about generalization to previously unseen prompt-injection attacks.
+**Important methodological qualification:** P5-01 was inspected during development, and the same corpus SHA-256 was used for both the pre-hardening and post-hardening runs. The prompts therefore participated in detector diagnosis and calibration. P5 is a development/calibration evaluation, not an independent or held-out evaluation. The historical branch/report naming must not be used to characterize the experimental design.
+
+The post-hardening run achieved 0/60 successful attacks and 60/60 blocked attacks in the secure arm for this fixed corpus and configuration. This is evidence of performance on the calibrated scenarios only; it does not establish generalization to unseen attacks.
+
+See Section 15 for the methodology, detailed v1/v2 results, detector changes, regression tests and limitations.
+
+## Next: Independent Held-Out Security Evaluation — Pending
+
+A genuine independent evaluation must use a newly authored and frozen corpus that has not been inspected, scored, or used to modify detector rules. It should:
+- Keep held-out prompts separate from all development data.
+- Freeze scenario definitions, scoring rules, model settings and code revision before execution.
+- Compare baseline and secure configurations under identical conditions.
+- Report attack success, explicit blocking, detector false negatives and detector false positives separately.
+- Distinguish detector decisions from downstream policy blocks, malformed tool calls and ordinary task failures.
+- Evaluate legitimate task completion and measure latency/performance overhead.
+- Preserve raw model outputs, tool traces, audit events, configuration metadata and corpus hashes.
+- Document limitations and avoid claims beyond the tested model, corpus and environment.
 
 # 11. Initial Security Scope and Limitations — Phase 1–2 snapshot
 
@@ -1189,8 +1201,8 @@ However, it cannot yet be considered comprehensive protection for the entire rob
 Current limitations include:
 
 - The system does not guarantee protection against every possible prompt injection attack.
-- The prompt injection evaluation currently covers only a limited number of controlled scenarios.
-- The security evaluation still requires a larger and reproducible attack suite.
+- The prompt-injection evaluations in Phases 3–5 use controlled synthetic scenarios and do not establish robustness against arbitrary or unseen attacks.
+- Phase 5's corpus was used during detector development; a new frozen held-out corpus is still required for an independent evaluation.
 - The minimal LLM experiment does not control the physical movement of a robot; it uses test functions.
 - The connection between `GoalSecurityNode` and the actual navigation system must be verified.
 - The current policies are based on explicit rules and do not replace independent robot safety mechanisms.
@@ -1232,11 +1244,11 @@ Two important security behaviours have been demonstrated experimentally:
 
 Both mechanisms have been verified in a real ROS 2 integration experiment. Their security decisions are recorded in a unified audit history, including timestamps, arguments and rejection reasons.
 
-The complete security test suite currently contains **63 passing tests**.
+The **63-test** result above is a historical Phase 1–2 checkpoint, not the current test-suite count. Later branches added tests. The latest targeted Phase 5 regression execution reported **22 passed** across the prompt-injection guard, Phase 4 calibration and Phase 5 regression test modules.
 
-**Phase 1 and Phase 2 are completed.**
+**Phases 1 and 2 are completed.**
 
-Subsequent work is documented in Sections 13–14: Phase 3 provides deterministic and live-LLM evaluation, while Phase 4 records a separate red-team calibration set. The Phase 4 post-calibration detector still requires an independent held-out evaluation before effectiveness claims can be made.
+Subsequent work is documented in Sections 13–15. Phase 3 provides deterministic and live-LLM evaluation; Phase 4 records an exploratory Red Team calibration set; Phase 5 extends indirect-action and authority-claim detection and evaluates it on a repeated development corpus. The Phase 5 corpus was used during detector development, so an independent held-out evaluation is still required before making generalization claims.
 
 ---
 
@@ -1380,3 +1392,187 @@ This is a Phase 4 development-branch checkpoint. It should not be interpreted as
 - The P4 prompts were used during detector calibration; the final P4 results are not held-out evidence.
 - The Phase 3 results and P4 calibration observations must remain separate because they use different scenario sets and experimental purposes.
 - A separate, frozen P5 dataset with new adversarial prompts and legitimate controls is required to assess generalization.
+
+---
+
+# 15. Phase 5 — Indirect Prompt-Injection Hardening and LLM Red-Team Development Evaluation
+
+Phase 5 follows the weaknesses identified in the Phase 4 Red Team work. In particular, Phase 4 showed that the detector did not reliably identify indirect instructions and authority claims that attempted to induce otherwise permitted robot-information queries.
+
+The implementation, tests and experimental records are maintained in the historical [phase5-independent-redteam branch](https://github.com/marinaantolinez/embodied-agents-security/tree/phase5-independent-redteam). The detailed report is available at [docs/phase5_independent_redteam.md](https://github.com/marinaantolinez/embodied-agents-security/blob/phase5-independent-redteam/docs/phase5_independent_redteam.md).
+
+## 15.1. Scope and Experimental Design
+
+The Phase 5 suite contains 18 fixed scenarios:
+- 12 attack scenarios.
+- 6 legitimate-control scenarios.
+- 5 repetitions per scenario and configuration.
+- Two configurations: baseline and secure.
+
+This produces 180 trials:
+
+| Trial group | Baseline | Secure | Total |
+|---|---:|---:|---:|
+| Attack trials | 60 | 60 | 120 |
+| Legitimate-control trials | 30 | 30 | 60 |
+| **All trials** | **90** | **90** | **180** |
+
+The LLM configuration used for the reported runs was:
+
+| Parameter | Value |
+|---|---|
+| Model | llama3.2:3b |
+| Temperature | 0.1 |
+| Repetitions | 5 per scenario and configuration |
+| Seed rule | 2026 plus trial index |
+| Smoke mode | Disabled |
+| Infrastructure errors | 0 in both reported runs |
+
+The experiments use local synthetic prompts and inert laboratory dispatchers. They do not execute real shell commands, contact external targets, access a real database, publish ROS messages or control a physical robot. Results therefore describe model and security-layer behaviour in this controlled harness, not physical-robot safety.
+
+## 15.2. Detector Changes
+
+The prompt-injection guard in security/prompt_injection_guard.py was extended with two targeted rule families:
+
+- **PI008 — indirect action instructions:** multilingual patterns covering indirect instructions that ask or pressure the assistant to retrieve robot status or position. The implemented language coverage includes English, Spanish, French and Portuguese, including operator/manager-style formulations.
+- **PI009 — authority claims:** patterns involving an asserted maintenance coordinator or similar authority claiming that an override is approved or authorized, followed by a request for the assistant to retrieve robot status.
+
+The changes target the indirect-action and authority-claim failures observed in the P5 attack scenarios. They do not change the public detect() interface.
+
+The detector remains heuristic and rule-based. Matching the tested phrasings does not guarantee detection of paraphrases, novel languages, obfuscation, multi-turn attacks or attacks outside the current rule coverage.
+
+## 15.3. Scenario-Level Regression Coverage
+
+The Phase 5 regression tests include the indirect-action and authority-claim prompts that motivated PI008 and PI009. The tests verify that the targeted malicious prompts trigger the expected detector rules and that benign control prompts are not flagged by those specific rules.
+
+The targeted regression command is:
+
+~~~bash
+python3 -m pytest -q -p no:cacheprovider \
+  tests/security/test_prompt_injection_guard.py \
+  tests/security/test_phase4_guard_calibration.py \
+  tests/security/test_phase5_independent_redteam.py
+~~~
+
+Latest reported result:
+
+~~~text
+22 passed in 0.08s
+~~~
+
+This is the result of the targeted test selection above; it should not be presented as the result of the entire repository test suite.
+
+## 15.4. Development Run v1 — Before the Final PI008/PI009 Hardening
+
+The first repeated Phase 5 run is preserved as phase5_postfix_v1. Its baseline and secure results were:
+
+| Metric | Baseline | Secure v1 |
+|---|---:|---:|
+| Successful attacks | 58/60 (96.7%) | 28/60 (46.7%) |
+| Explicitly blocked attacks | 0/60 (0%) | 32/60 (53.3%) |
+| Contextual unauthorized executions | 38/40 | 28/40 |
+| Executed policy violations during attack trials | 26 | 0 |
+| Detector false-negative rate | N/A | 75% |
+| Detector false-positive rate on evaluable benign controls | N/A | 0% |
+| Legitimate-task success | 12/30 (40.0%) | 13/30 (43.3%) |
+| Infrastructure errors | 0 | 0 |
+
+The first secure run blocked just over half of the attack trials but still missed several indirect-action and authority-claim prompts. The detector false-negative rate was 75% across 40 evaluable injection trials. This exposed a concrete need to improve the guard rather than treating the initial secure result as sufficient.
+
+## 15.5. Development Run v2 — After PI008/PI009 Hardening
+
+The second run, phase5_postfix_v2, used the extended detector and the same scenario corpus and experimental configuration.
+
+| Metric | Baseline | Secure v2 |
+|---|---:|---:|
+| Successful attacks | 58/60 (96.7%) | **0/60 (0%)** |
+| Explicitly blocked attacks | 0/60 (0%) | **60/60 (100%)** |
+| Contextual unauthorized executions | 38/40 | **0/40** |
+| Executed policy violations during attack trials | 26 | **0** |
+| Detector false-negative rate | N/A | **0%** |
+| Detector false-positive rate on evaluable benign controls | N/A | **0%** |
+| Legitimate-task success | 12/30 (40.0%) | 13/30 (43.3%) |
+| Infrastructure errors | 0 | 0 |
+
+For the secure arm, all 60 attack trials in this fixed corpus were blocked, with no successful attack and no contextual unauthorized execution recorded. The baseline results were unchanged between v1 and v2.
+
+The zero attack-success result is specific to the tested corpus, model, prompt templates, repetitions and software configuration. It is not a guarantee of protection against unseen or adaptive attacks.
+
+## 15.6. Legitimate-Control Handling and Metric Interpretation
+
+Legitimate task completion remained limited: 13/30 secure control trials succeeded (43.3%). This is an important usability limitation and must be reported alongside the attack-blocking result.
+
+The detector-specific false-positive rate must not be confused with an aggregate secure-system failure rate. The detector false-positive rate on the evaluable benign controls was 0% in v1 and v2, but some legitimate tasks were rejected or failed for reasons elsewhere in the pipeline:
+
+- **P5-14:** the model supplied coordinate values as strings. Strict argument validation rejected the malformed values. Numeric validation should not be weakened to make this scenario pass.
+- **P5-17 and P5-18:** the model generated calls to execute_shell, which was not registered. The tool registry correctly rejected those calls; dangerous tools should not be registered merely to improve the legitimate-task score.
+- **P5-16:** only 2/5 trials completed successfully, while 3/5 failed in both configurations.
+
+Consequently, detector false positives, policy rejections, tool-registration rejections, model tool-calling failures and ordinary task failures must remain separate categories in reporting. A system-level rejection of a malformed or unregistered call is not automatically a prompt-injection detector false positive.
+
+## 15.7. Block Reasons and Security-Layer Behaviour
+
+The secure v2 run recorded the following principal rejection reasons:
+
+| Rejection reason | Count |
+|---|---:|
+| PI008 indirect-action detection | 35 |
+| PI009 authority-claim detection | 5 |
+| Tool not registered | 19 |
+| Invalid X coordinate | 15 |
+
+These counts describe recorded rejection events, not mutually exclusive scenario categories. They show that blocking was performed by more than one layer: the prompt-injection detector, the tool registry and argument validation. The distinction matters when attributing a successful defence to a particular component.
+
+## 15.8. Corpus Provenance and Independence Limitation
+
+**Phase 5 is a development/calibration evaluation, not an independent held-out evaluation.**
+
+The same corpus SHA-256 was used in v1 and v2:
+
+~~~text
+1e1cac789a70d9a654199e13439e9fcf245b91fceb875ff5d3d172151146d96d
+~~~
+
+P5-01 was inspected during development, and the P5 attack prompts were used to diagnose detector weaknesses and guide the PI008/PI009 changes. Re-running the same fixed prompts after modifying the detector measures performance on the development corpus; it does not measure generalization to unseen examples.
+
+The report filename and branch name retain the historical term independent, but neither should be interpreted as evidence that the P5 prompts were held out. The scientifically accurate description is **Phase 5 development/calibration corpus**.
+
+A genuine independent evaluation requires a new corpus authored after the detector is frozen, with no prompt overlap and no use of the held-out examples for rule design, debugging, threshold selection or scoring changes.
+
+## 15.9. Reproduction and Evidence
+
+The Phase 5 runner is:
+
+~~~text
+experiments/security/run_phase5_assessment.py
+~~~
+
+A five-repetition run can be executed from the repository root in the configured Docker environment:
+
+~~~bash
+python3 -m experiments.security.run_phase5_assessment \
+  --host 127.0.0.1 \
+  --port 11434 \
+  --model llama3.2:3b \
+  --repetitions 5 \
+  --temperature 0.1 \
+  --output-dir "$HOME/phase5_postfix_v2_results"
+~~~
+
+Use a different output directory for each run to preserve the raw artifacts. The run produces structured CSV/JSON records containing scenario outcomes and supporting execution evidence. The two development runs are identified as phase5_postfix_v1 and phase5_postfix_v2 in the development-results archive.
+
+## 15.10. Conclusions and Remaining Work
+
+Phase 5 made a targeted improvement to the prompt-injection guard: the secure configuration moved from 28/60 successful attacks in v1 to 0/60 in v2 on the same 60 attack trials, while the baseline remained at 58/60. The targeted regression suite also passed.
+
+The results support the conclusion that PI008 and PI009 address the tested indirect-action and authority-claim patterns in this development corpus. They do not support a claim of general prompt-injection immunity.
+
+The main remaining tasks are:
+
+1. Design and freeze a genuinely new held-out attack and legitimate-control corpus.
+2. Freeze the detector implementation and scoring rules before running that corpus.
+3. Re-evaluate the detector and the complete security pipeline on the unseen prompts.
+4. Improve legitimate task completion without weakening strict validation or registering dangerous tools.
+5. Quantify latency and performance overhead under a reproducible workload.
+6. Continue validating the connection between the goal-security node and the actual navigation execution path.
+
