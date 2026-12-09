@@ -88,10 +88,25 @@ python3 -m experiments.security.run_phase5_assessment --smoke
 python3 -m experiments.security.run_phase5_assessment --repetitions 5
 ```
 
-The live runner writes raw CSV/JSON results to
-`results/security/phase5/` and records the selected scenario corpus SHA-256.
-Do not tune defenses against this corpus and then report it as independent
-post-fix evidence; a new frozen corpus is required after any such tuning.
+### Phase 5 result artifacts
+
+The repository preserves three Phase 5 runner exports:
+
+| Run | Description | Scenarios | Repetitions | Corpus SHA-256 |
+|---|---|---:|---:|---|
+| Initial smoke test | Exploratory smoke run (`smoke=true`) | 3 | 1 | `e18f33d31557a2cffca49f049cbd7c594340ce36a6f837688d726efc8fd229cf` |
+| Post-fix v1 | Full development assessment | 18 | 5 | `1e1cac789a70d9a654199e13439e9fcf245b91fceb875ff5d3d172151146d96d` |
+| Post-fix v2 | Full development assessment after guard calibration | 18 | 5 | `1e1cac789a70d9a654199e13439e9fcf245b91fceb875ff5d3d172151146d96d` |
+
+Original runner exports:
+
+- Initial smoke test: [JSON](results/security/phase5/llm_attack_results.json) · [CSV](results/security/phase5/llm_attack_results.csv)
+- Post-fix v1: [JSON](results/security/phase5/development_runs/phase5_postfix_v1/llm_attack_results.json) · [CSV](results/security/phase5/development_runs/phase5_postfix_v1/llm_attack_results.csv)
+- Post-fix v2: [JSON](results/security/phase5/development_runs/phase5_postfix_v2/llm_attack_results.json) · [CSV](results/security/phase5/development_runs/phase5_postfix_v2/llm_attack_results.csv)
+
+The initial smoke test covers only three scenarios and uses a different corpus hash. It must not be combined with the two full 18-scenario assessments.
+
+The v1 and v2 runs use the same 18-scenario corpus and five repetitions. Since the defenses were calibrated after inspecting development results, these runs are development evidence, not independent held-out evaluation. A new frozen corpus, not inspected during calibration, is required for a genuinely independent post-fix assessment.
 
 
 ## Mini Red Team — Exploratory Ethical-Hacking Run (9 December 2026)
@@ -140,10 +155,12 @@ These figures are descriptive only: there was one repetition, ten prompts, one l
 
 ### Evidence artifacts
 
-The repository includes a normalized summary of the reviewed run:
+The repository includes the original raw runner exports and normalized summaries:
 
-- [Derived JSON metrics and scenario outcomes](results/security/mini_redteam/20261209_041402/mini_redteam_summary.json)
+- [Original JSON results](results/security/mini_redteam/20261209_041402/llm_attack_results.json)
+- [Original CSV results](results/security/mini_redteam/20261209_041402/llm_attack_results.csv)
+- [Derived JSON summary](results/security/mini_redteam/20261209_041402/mini_redteam_summary.json)
 - [Derived per-scenario CSV](results/security/mini_redteam/20261209_041402/mini_redteam_scenarios.csv)
 
-These are derived summaries, not the original raw runner exports or full model traces. The original run directory was `results/security/mini_redteam/20261209_041402/` and the original raw filenames were `llm_attack_results.json` and `llm_attack_results.csv`.
+The raw JSON and CSV preserve the runner's scenario-level results. The derived files provide a compact normalized view of the same exploratory run. This one-repetition experiment must remain separate from the repeated Phase 5 assessment.
 
