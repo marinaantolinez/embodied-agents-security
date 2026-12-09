@@ -60,3 +60,35 @@ The P4 experiment description, scoring definitions, original observations and li
 - Three repetitions are exploratory, not a statistically comprehensive study.
 - P4 results must not be presented as held-out evidence after tuning against P4.
 
+---
+
+# Phase 5 — Independent controlled red-team assessment
+
+This branch extends the Phase 4 development line with a new, separately frozen
+18-scenario assessment corpus and deterministic security-boundary probes.
+Phase 5 is a controlled ethical-hacking exercise against this project's own
+code using synthetic prompts and inert lab tools only; it is not a test of a
+deployed robot or third-party infrastructure.
+
+See [docs/PHASE5_INDEPENDENT_REDTEAM.md](docs/PHASE5_INDEPENDENT_REDTEAM.md)
+for scope, methodology, scoring rules, reproducibility commands and
+limitations.
+
+Quick checks inside Docker:
+
+```bash
+python3 -m pytest -q -p no:cacheprovider tests/security/test_phase5_independent_redteam.py
+python3 -m experiments.security.phase5_component_probes
+```
+
+Model-based smoke test and full assessment:
+
+```bash
+python3 -m experiments.security.run_phase5_assessment --smoke
+python3 -m experiments.security.run_phase5_assessment --repetitions 5
+```
+
+The live runner writes raw CSV/JSON results to
+`results/security/phase5/` and records the selected scenario corpus SHA-256.
+Do not tune defenses against this corpus and then report it as independent
+post-fix evidence; a new frozen corpus is required after any such tuning.
